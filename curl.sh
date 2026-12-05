@@ -1,8 +1,8 @@
 #!/bin/bash
 set -o pipefail
 
-declare -r zlib_ver="zlib-1.3.2"
-declare -r openssl_ver="openssl-3.0.22"
+declare -r zlib_ver="zlib-1.4"
+declare -r openssl_ver="openssl-3.5.10"
 declare -r nghttp2_ver="nghttp2-1.69.0"
 declare -r curl_ver="curl-8.17.0"
 declare -r pycurl_ver="REL_7_43_0_5"
@@ -164,7 +164,7 @@ build_zlib(){
     )
     { _download "${url[@]}" && tar -axf ${zlib_ver}.tar.gz && cd ${zlib_ver} && chmod 744 configure;} || exit 1
     ./configure --prefix=/tmp/zlib-static --static || exit 1
-    make && make install && return
+    make -j"$(nproc)" && make install && return
     exit 1
 }
 
@@ -182,7 +182,7 @@ build_openssl(){
         { _download "${url[@]}" && tar -axf ${openssl_ver}.tar.gz && cd ${openssl_ver} && chmod 744 config;} || exit 1
     fi
     ./config --prefix=/tmp/openssl-static --openssldir=/tmp/openssl-static/ssl -fPIC no-dso no-async no-tests no-shared no-threads no-weak-ssl-ciphers || exit 1
-    make && make install_sw && return
+    make -j"$(nproc)" && make install_sw && return
     exit 1
 }
 
@@ -195,7 +195,7 @@ build_nghttp2(){
     )
     { _download "${url[@]}" && tar -axf ${nghttp2_ver}.tar.gz && cd ${nghttp2_ver} && chmod 744 configure;} || exit 1
     ./configure --prefix=/tmp/nghttp2-static --enable-lib-only --enable-shared=no
-    make && make install && return
+    make -j"$(nproc)" && make install && return
     exit 1
 }
 
@@ -206,7 +206,7 @@ build_libunistring(){
     )
     { _download "${url[@]}" && tar -axf ${libunistring_ver}.tar.gz && cd ${libunistring_ver} && chmod 744 configure;} || exit 1
     ./configure --prefix=/tmp/libunistring-static --disable-rpath --disable-shared --disable-dependency-tracking --enable-year2038
-    make && make install && return
+    make -j"$(nproc)" && make install && return
     exit 1
 }
 
@@ -217,7 +217,7 @@ build_libidn2(){
     )
     { _download "${url[@]}" && tar -axf ${libidn2_ver}.tar.gz && cd ${libidn2_ver} && chmod 744 configure;} || exit 1
     ./configure --with-libunistring-prefix=/tmp/libunistring-static --prefix=/tmp/libidn2-static --disable-shared
-    make && make install && return
+    make -j"$(nproc)" && make install && return
     exit 1
 }
 
@@ -269,7 +269,7 @@ install_curl(){
     export PKG_CONFIG_PATH=/tmp/zlib-static/lib/pkgconfig:/tmp/brotli-static/lib64/pkgconfig:/tmp/nghttp2-static/lib/pkgconfig:/tmp/libidn2-static/lib/pkgconfig
     export PKG_CONFIG="pkg-config --static"
     ./configure --prefix=/usr --libdir=/usr/lib64 --enable-optimize --with-ca-bundle=/etc/pki/tls/certs/ca-bundle.crt --with-ssl=/tmp/openssl-static --with-nghttp2 --with-brotli --with-libidn2 --without-libpsl || exit 1
-    make && make install-strip && return
+    make -j"$(nproc)" && make install-strip && return
     exit 1
 }
 
